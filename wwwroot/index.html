@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>PayFlow - Mobile Wallet</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0a0a0f; --bg2: #13131c; --bg3: #1c1c2a; --card: #181825;
+    --border: rgba(255,255,255,0.07); --border2: rgba(255,255,255,0.13);
+    --accent: #7c6af7; --accent2: #a594f9; --green: #22d3a0;
+    --red: #f87171; --amber: #fbbf24; --text: #f0effe;
+    --text2: #9d9ab5; --text3: #5e5c72;
+    --radius: 16px; --radius-sm: 10px;
+  }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg); color: var(--text);
+    min-height: 100vh; display: flex;
+    align-items: center; justify-content: center; padding: 2rem 1rem;
+  }
+  h1,h2,h3,h4 { font-family: 'Syne', sans-serif; }
+  .app { width: 100%; max-width: 460px; }
+  .screen { display: none; }
+  .screen.active { display: block; }
+  .logo { text-align: center; margin-bottom: 2rem; }
+  .logo-icon {
+    width: 56px; height: 56px;
+    background: linear-gradient(135deg, var(--accent), #c084fc);
+    border-radius: 16px; display: flex; align-items: center;
+    justify-content: center; margin: 0 auto 0.75rem; font-size: 26px;
+  }
+  .logo h1 { font-size: 1.6rem; font-weight: 800; letter-spacing: -0.5px; }
+  .logo p { font-size: 0.85rem; color: var(--text2); margin-top: 4px; }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 1.75rem; margin-bottom: 1rem;
+  }
+  .field { margin-bottom: 1.1rem; }
+  .field label {
+    display: block; font-size: 0.78rem; color: var(--text2); font-weight: 500;
+    text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px;
+  }
+  .field input {
+    width: 100%; background: var(--bg3); border: 1px solid var(--border2);
+    border-radius: var(--radius-sm); padding: 0.75rem 1rem; color: var(--text);
+    font-family: 'DM Sans', sans-serif; font-size: 0.95rem;
+    outline: none; transition: border-color 0.2s;
+  }
+  .field input:focus { border-color: var(--accent); }
+  .field input::placeholder { color: var(--text3); }
+  .btn {
+    width: 100%; padding: 0.85rem; border-radius: var(--radius-sm);
+    font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.95rem;
+    cursor: pointer; border: none; transition: opacity 0.2s, transform 0.1s;
+    letter-spacing: 0.02em;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary { background: linear-gradient(135deg, var(--accent), #a78bfa); color: #fff; }
+  .btn-ghost {
+    background: var(--bg3); color: var(--text2);
+    border: 1px solid var(--border2); margin-top: 0.5rem;
+  }
+  .nav-bar {
+    display: flex; gap: 8px; margin-bottom: 1.25rem;
+    background: var(--bg3); border-radius: var(--radius-sm); padding: 4px;
+  }
+  .nav-tab {
+    flex: 1; padding: 0.55rem; text-align: center; font-size: 0.8rem;
+    font-weight: 600; font-family: 'Syne', sans-serif; color: var(--text2);
+    cursor: pointer; border-radius: 8px; transition: background 0.2s, color 0.2s;
+  }
+  .nav-tab.active { background: var(--card); color: var(--text); }
+  .balance-card {
+    background: linear-gradient(135deg, #2d1f6e, #1a1535);
+    border: 1px solid rgba(124,106,247,0.3);
+    border-radius: var(--radius); padding: 1.75rem;
+    margin-bottom: 1rem; position: relative; overflow: hidden;
+  }
+  .balance-card::before {
+    content: ''; position: absolute; top: -40px; right: -40px;
+    width: 140px; height: 140px;
+    background: rgba(124,106,247,0.15); border-radius: 50%;
+  }
+  .balance-card .greeting { font-size: 0.82rem; color: rgba(255,255,255,0.5); margin-bottom: 4px; }
+  .balance-card .user-name { font-family: 'Syne', sans-serif; font-size: 1.15rem; font-weight: 700; margin-bottom: 1.25rem; }
+  .balance-card .label { font-size: 0.78rem; color: rgba(255,255,255,0.5); text-transform: uppercase; letter-spacing: 0.06em; }
+  .balance-card .amount { font-family: 'Syne', sans-serif; font-size: 2.4rem; font-weight: 800; letter-spacing: -1px; line-height: 1.1; }
+  .balance-card .phone { font-size: 0.8rem; color: rgba(255,255,255,0.4); margin-top: 6px; }
+  .actions-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 1rem; }
+  .action-btn {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 0.85rem 0.5rem;
+    text-align: center; cursor: pointer; transition: border-color 0.2s, background 0.2s;
+  }
+  .action-btn:hover { border-color: var(--accent); background: var(--bg3); }
+  .action-btn .icon { font-size: 1.4rem; margin-bottom: 4px; }
+  .action-btn .label { font-size: 0.7rem; color: var(--text2); font-weight: 500; }
+  .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; }
+  .section-header h3 { font-size: 0.9rem; font-weight: 700; color: var(--text); }
+  .tx-list { display: flex; flex-direction: column; gap: 8px; }
+  .tx-item { display: flex; align-items: center; gap: 12px; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.85rem 1rem; }
+  .tx-icon { width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0; }
+  .tx-icon.add { background: rgba(124,106,247,0.12); }
+  .tx-icon.send { background: rgba(248,113,113,0.12); }
+  .tx-icon.receive { background: rgba(34,211,160,0.12); }
+  .tx-icon.pay { background: rgba(251,191,36,0.12); }
+  .tx-info { flex: 1; min-width: 0; }
+  .tx-info .title { font-size: 0.88rem; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tx-info .time { font-size: 0.74rem; color: var(--text3); margin-top: 2px; }
+  .tx-amount { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.92rem; flex-shrink: 0; }
+  .tx-amount.credit { color: var(--green); }
+  .tx-amount.debit { color: var(--red); }
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.7); z-index: 100;
+    align-items: flex-end; justify-content: center; padding: 1rem;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal { background: var(--card); border: 1px solid var(--border2); border-radius: 20px 20px 16px 16px; padding: 1.75rem; width: 100%; max-width: 460px; }
+  .modal h2 { font-size: 1.1rem; font-weight: 700; margin-bottom: 1.25rem; }
+  .toast {
+    position: fixed; bottom: 2rem; left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--bg3); border: 1px solid var(--border2);
+    border-radius: 999px; padding: 0.65rem 1.25rem;
+    font-size: 0.85rem; font-weight: 500; color: var(--text);
+    z-index: 200; transition: transform 0.3s ease; white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast.success { border-color: rgba(34,211,160,0.4); color: var(--green); }
+  .toast.error { border-color: rgba(248,113,113,0.4); color: var(--red); }
+  .empty-state { text-align: center; padding: 2rem; color: var(--text3); font-size: 0.85rem; }
+  .spinner { text-align: center; padding: 0.5rem; color: var(--text3); font-size: 0.85rem; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- AUTH SCREEN -->
+  <div class="screen active" id="screen-auth">
+    <div class="logo">
+      <div class="logo-icon">💳</div>
+      <h1>PayFlow</h1>
+      <p>Your digital wallet, simplified</p>
+    </div>
+    <div class="nav-bar">
+      <div class="nav-tab active" onclick="switchAuthTab('login')">Login</div>
+      <div class="nav-tab" onclick="switchAuthTab('register')">Register</div>
+    </div>
+    <div id="auth-login">
+      <div class="card">
+        <div class="field"><label>Phone Number</label><input type="tel" id="login-phone" placeholder="e.g. 9876543210" /></div>
+        <div class="field"><label>Password</label><input type="password" id="login-pass" placeholder="Enter password" /></div>
+        <button class="btn btn-primary" onclick="login()">Login →</button>
+      </div>
+    </div>
+    <div id="auth-register" style="display:none;">
+      <div class="card">
+        <div class="field"><label>Full Name</label><input type="text" id="reg-name" placeholder="e.g. Arjun Sharma" /></div>
+        <div class="field"><label>Phone Number</label><input type="tel" id="reg-phone" placeholder="e.g. 9876543210" /></div>
+        <div class="field"><label>Password</label><input type="password" id="reg-pass" placeholder="Create a password" /></div>
+        <button class="btn btn-primary" onclick="register()">Create Account →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HOME SCREEN -->
+  <div class="screen" id="screen-home">
+    <div class="balance-card">
+      <div class="greeting">Good day,</div>
+      <div class="user-name" id="home-name">User</div>
+      <div class="label">Total Balance</div>
+      <div class="amount" id="home-balance">₹0.00</div>
+      <div class="phone" id="home-phone"></div>
+    </div>
+    <div class="actions-grid">
+      <div class="action-btn" onclick="openModal('add')"><div class="icon">➕</div><div class="label">Add</div></div>
+      <div class="action-btn" onclick="openModal('send')"><div class="icon">📤</div><div class="label">Send</div></div>
+      <div class="action-btn" onclick="openModal('pay')"><div class="icon">🛒</div><div class="label">Pay</div></div>
+      <div class="action-btn" onclick="logout()"><div class="icon">🚪</div><div class="label">Logout</div></div>
+    </div>
+    <div class="card" style="padding: 1.25rem;">
+      <div class="section-header"><h3>Recent Transactions</h3></div>
+      <div class="tx-list" id="tx-list"><div class="empty-state">No transactions yet</div></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- MODAL: ADD -->
+<div class="modal-overlay" id="modal-add">
+  <div class="modal">
+    <h2>Add Money</h2>
+    <div class="field"><label>Amount (₹)</label><input type="number" id="add-amount" placeholder="Enter amount" min="1" /></div>
+    <button class="btn btn-primary" onclick="addMoney()">Add to Wallet</button>
+    <button class="btn btn-ghost" onclick="closeModal('add')">Cancel</button>
+  </div>
+</div>
+
+<!-- MODAL: SEND -->
+<div class="modal-overlay" id="modal-send">
+  <div class="modal">
+    <h2>Send Money</h2>
+    <div class="field"><label>Recipient Phone</label><input type="tel" id="send-phone" placeholder="Enter phone number" /></div>
+    <div class="field"><label>Amount (₹)</label><input type="number" id="send-amount" placeholder="Enter amount" min="1" /></div>
+    <button class="btn btn-primary" onclick="sendMoney()">Send →</button>
+    <button class="btn btn-ghost" onclick="closeModal('send')">Cancel</button>
+  </div>
+</div>
+
+<!-- MODAL: PAY -->
+<div class="modal-overlay" id="modal-pay">
+  <div class="modal">
+    <h2>Pay Merchant</h2>
+    <div class="field"><label>Merchant Name</label><input type="text" id="pay-merchant" placeholder="e.g. Reliance Fresh" /></div>
+    <div class="field"><label>Amount (₹)</label><input type="number" id="pay-amount" placeholder="Enter amount" min="1" /></div>
+    <button class="btn btn-primary" onclick="payMerchant()">Pay →</button>
+    <button class="btn btn-ghost" onclick="closeModal('pay')">Cancel</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  let currentPhone = null;
+
+  const API = async (url, method = 'GET', body = null) => {
+    const opts = { method, headers: { 'Content-Type': 'application/json' } };
+    if (body) opts.body = JSON.stringify(body);
+    const res = await fetch(url, opts);
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.message || 'Something went wrong');
+    return data;
+  };
+
+  function showToast(msg, type = 'success') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = `toast ${type} show`;
+    setTimeout(() => t.className = 'toast', 2800);
+  }
+
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('screen-' + id).classList.add('active');
+  }
+
+  function switchAuthTab(tab) {
+    document.querySelectorAll('.nav-tab').forEach((t, i) => {
+      t.classList.toggle('active', (i === 0 && tab === 'login') || (i === 1 && tab === 'register'));
+    });
+    document.getElementById('auth-login').style.display = tab === 'login' ? 'block' : 'none';
+    document.getElementById('auth-register').style.display = tab === 'register' ? 'block' : 'none';
+  }
+
+  async function register() {
+    try {
+      const data = await API('/api/register', 'POST', {
+        name: document.getElementById('reg-name').value.trim(),
+        phone: document.getElementById('reg-phone').value.trim(),
+        password: document.getElementById('reg-pass').value
+      });
+      showToast(data.message);
+      switchAuthTab('login');
+      document.getElementById('login-phone').value = document.getElementById('reg-phone').value;
+    } catch (e) { showToast(e.message, 'error'); }
+  }
+
+  async function login() {
+    try {
+      const data = await API('/api/login', 'POST', {
+        phone: document.getElementById('login-phone').value.trim(),
+        password: document.getElementById('login-pass').value
+      });
+      currentPhone = data.phone;
+      document.getElementById('home-name').textContent = data.name;
+      document.getElementById('home-balance').textContent = `₹${data.balance.toFixed(2)}`;
+      document.getElementById('home-phone').textContent = data.phone;
+      showScreen('home');
+      loadTransactions();
+      showToast(`Welcome back, ${data.name}!`);
+    } catch (e) { showToast(e.message, 'error'); }
+  }
+
+  function logout() {
+    currentPhone = null;
+    showScreen('auth');
+    showToast('Logged out');
+  }
+
+  async function loadTransactions() {
+    try {
+      const txs = await API(`/api/transactions/${currentPhone}`);
+      const list = document.getElementById('tx-list');
+      if (!txs.length) { list.innerHTML = '<div class="empty-state">No transactions yet</div>'; return; }
+      list.innerHTML = txs.map(tx => `
+        <div class="tx-item">
+          <div class="tx-icon ${tx.icon}">${tx.emoji}</div>
+          <div class="tx-info">
+            <div class="title">${tx.title}</div>
+            <div class="time">${tx.time}</div>
+          </div>
+          <div class="tx-amount ${tx.credit ? 'credit' : 'debit'}">
+            ${tx.credit ? '+' : '-'}₹${tx.amount.toFixed(2)}
+          </div>
+        </div>`).join('');
+    } catch (e) { console.error(e); }
+  }
+
+  function updateBalance(balance) {
+    document.getElementById('home-balance').textContent = `₹${balance.toFixed(2)}`;
+    loadTransactions();
+  }
+
+  function openModal(name) { document.getElementById('modal-' + name).classList.add('open'); }
+  function closeModal(name) { document.getElementById('modal-' + name).classList.remove('open'); }
+
+  async function addMoney() {
+    try {
+      const data = await API('/api/add-money', 'POST', {
+        phone: currentPhone,
+        amount: parseFloat(document.getElementById('add-amount').value)
+      });
+      closeModal('add');
+      document.getElementById('add-amount').value = '';
+      updateBalance(data.balance);
+      showToast(data.message);
+    } catch (e) { showToast(e.message, 'error'); }
+  }
+
+  async function sendMoney() {
+    try {
+      const data = await API('/api/send-money', 'POST', {
+        senderPhone: currentPhone,
+        recipientPhone: document.getElementById('send-phone').value.trim(),
+        amount: parseFloat(document.getElementById('send-amount').value)
+      });
+      closeModal('send');
+      document.getElementById('send-phone').value = '';
+      document.getElementById('send-amount').value = '';
+      updateBalance(data.balance);
+      showToast(data.message);
+    } catch (e) { showToast(e.message, 'error'); }
+  }
+
+  async function payMerchant() {
+    try {
+      const data = await API('/api/pay-merchant', 'POST', {
+        phone: currentPhone,
+        merchant: document.getElementById('pay-merchant').value.trim(),
+        amount: parseFloat(document.getElementById('pay-amount').value)
+      });
+      closeModal('pay');
+      document.getElementById('pay-merchant').value = '';
+      document.getElementById('pay-amount').value = '';
+      updateBalance(data.balance);
+      showToast(data.message);
+    } catch (e) { showToast(e.message, 'error'); }
+  }
+
+  document.querySelectorAll('.modal-overlay').forEach(overlay => {
+    overlay.addEventListener('click', e => { if (e.target === overlay) overlay.classList.remove('open'); });
+  });
+</script>
+</body>
+</html>
